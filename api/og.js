@@ -1,9 +1,5 @@
 import { ImageResponse } from '@vercel/og'
 
-export const config = {
-  runtime: 'edge',
-}
-
 const NAME_KEYS = ['to', 'name', 'ten', 'guest', 'khach', 'moi']
 
 function getGuestName(searchParams) {
@@ -49,10 +45,13 @@ async function fetchAsDataUrl(url) {
   }
 }
 
-export default async function handler(req) {
-  const url = new URL(req.url)
+// Node.js Serverless Function handler (bypasses Vercel Hobby's 1 MB Edge Function limit!)
+export default async function handler(req, res) {
+  const proto = req.headers?.['x-forwarded-proto'] || 'https'
+  const host = req.headers?.['x-forwarded-host'] || req.headers?.host || 'localhost'
+  const origin = `${proto}://${host}`
+  const url = new URL(req.url || '/api/og', origin)
   const guestName = getGuestName(url.searchParams)
-  const origin = url.origin
 
   // Load Vietnamese-capable fonts (.woff supported natively by Satori / @vercel/og)
   const [fontRegular, fontExtraBold, fontScript, bgDataUrl, realPortraitUrl, tempPortraitUrl] =
@@ -78,7 +77,7 @@ export default async function handler(req) {
 
   const nameFontSize = guestName.length > 26 ? 48 : guestName.length > 18 ? 58 : 68
 
-  return new ImageResponse(
+  const imageResponse = new ImageResponse(
     {
       type: 'div',
       props: {
@@ -358,9 +357,15 @@ export default async function handler(req) {
         { name: 'Be Vietnam Pro', data: fontExtraBold, weight: 800, style: 'normal' },
         { name: 'Dancing Script', data: fontScript, weight: 700, style: 'normal' },
       ],
-      headers: {
-        'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800',
-      },
     },
   )
+
+  const pngBuffer = Buffer.from(await imageResponse.arrayBuffer())
+  res.setHeader('Content-Type', 'image/png')
+  res.setHeader(
+    'Cache-Control',
+    'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800',
+  )
+  res.statusCode = 200
+  res.end(pngBuffer)
 }
