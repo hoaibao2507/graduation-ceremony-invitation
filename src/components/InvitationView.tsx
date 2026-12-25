@@ -157,8 +157,8 @@ export const InvitationView: React.FC<InvitationViewProps> = ({
           </p>
 
           <p>
-            Thế là sau bao mùa nắng gió đi học — từ thuở cắp sách bên đồng lúa xanh mướt quê nhà{' '}
-            <strong className="text-[#265931]">An Giang</strong>, những buổi chiều áo trắng rộn ràng tại{' '}
+            Thế là sau bao mùa nắng gió đi học — từ thuở cắp sách bên đồng lúa xanh mướt nơi{' '}
+            <strong className="text-[#265931]">cù lao nghèo Phú Tân</strong>, những buổi chiều áo trắng rộn ràng tại{' '}
             <strong className="text-[#265931]">THPT Chu Văn An</strong>, cho đến chuỗi ngày miệt mài
             đồ án ở <strong className="text-[#1f556e]">Trường Đại học Công nghệ Kỹ Thuật TP.HCM</strong>{' '}
             — cuối cùng <strong className="text-[#3f8a4b]">Anh Ba Lúa</strong> cũng tới ngày{' '}
@@ -274,7 +274,7 @@ export const InvitationView: React.FC<InvitationViewProps> = ({
           <span>Thiệp được chăm chút cho ngày vui của</span>
           <strong className="text-[#2e6b3a]">Anh Ba Lúa</strong>
           <RiceSprigIcon size={16} />
-          <span>An Giang — TP.HCM</span>
+          <span>Phú Tân — TP.HCM</span>
         </p>
       </footer>
     </motion.main>

@@ -1,7 +1,7 @@
 export const EVENT_CONFIG = {
   nickname: 'Anh Ba Lúa',
   title: 'Đám ra nghề của Anh Ba Lúa',
-  subtitle: 'Lễ mừng chính thức ra nghề • Từ đất lúa An Giang ra phố lớn',
+  subtitle: 'Lễ mừng chính thức ra nghề • Từ cù lao nghèo Phú Tân ra phố lớn',
   eventDateISO: '2027-01-09T11:00:00+07:00',
   eventEndISO: '2027-01-09T13:30:00+07:00',
   timeDisplay: '11h00 sáng',

@@ -95,8 +95,8 @@ export const EnvelopeHero: React.FC<EnvelopeHeroProps> = ({ guest, muted, onOpen
         className="text-center mb-6 max-w-2xl px-3"
       >
         <p className="font-script text-[25px] sm:text-[31px] text-[#3f3122] drop-shadow-[0_2px_10px_rgba(255,253,245,0.96)] leading-snug">
-          Một chiếc thiệp nhỏ gửi từ vùng đất lúa{' '}
-          <span className="whitespace-nowrap">An Giang...</span>
+          Một chiếc thiệp nhỏ gửi từ cù lao nghèo{' '}
+          <span className="whitespace-nowrap">Phú Tân...</span>
         </p>
         <h1 className="font-display text-3xl sm:text-[48px] font-extrabold text-[#234527] leading-[1.1] mt-0.5 drop-shadow-[0_2px_14px_rgba(255,253,245,0.98)]">
           Đám ra nghề của{' '}
@@ -280,7 +280,7 @@ export const EnvelopeHero: React.FC<EnvelopeHeroProps> = ({ guest, muted, onOpen
       </p>
       <p className="mt-3 md:hidden inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#3f4b33] watercolor-pill px-4 py-1.5 rounded-full text-center">
         <RiceSprigIcon size={15} />
-        An Giang • THPT Chu Văn An — ĐH Công nghệ Kỹ Thuật TP.HCM
+        Phú Tân • THPT Chu Văn An — ĐH Công nghệ Kỹ Thuật TP.HCM
       </p>
     </motion.div>
   )
