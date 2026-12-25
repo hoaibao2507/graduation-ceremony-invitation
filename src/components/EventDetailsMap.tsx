@@ -1,17 +1,11 @@
 import React, { useState } from 'react'
 import { motion } from 'framer-motion'
+import { EVENT_CONFIG } from '../config/eventConfig'
 import {
-  EVENT_CONFIG,
-  downloadIcsFile,
-  getGoogleCalendarUrl,
-} from '../config/eventConfig'
-import {
-  CalendarIcon,
   CheckInkIcon,
   ClockIcon,
   CompassIcon,
   CopyNoteIcon,
-  DownloadInkIcon,
   ExternalInkIcon,
   PinMapIcon,
   ShirtIcon,
@@ -103,29 +97,12 @@ export const EventDetailsMap: React.FC = () => {
         </p>
       </div>
 
-      {/* Quick Action Buttons */}
+      {/* Quick Action Button */}
       <div className="flex flex-wrap items-center justify-center gap-2.5">
-        <a
-          href={getGoogleCalendarUrl()}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#3f8a4b] hover:bg-[#34763f] text-[#fffef5] text-sm font-bold shadow-md transition-all hover:-translate-y-0.5 border border-[#e7d8ae]"
-        >
-          <CalendarIcon size={18} />
-          Thêm Google Calendar
-        </a>
-        <button
-          type="button"
-          onClick={downloadIcsFile}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#fffdf6] hover:bg-[#f4f7e6] text-[#324a2f] text-sm font-bold border border-[#c8b88a] shadow-sm transition-all hover:-translate-y-0.5 cursor-pointer"
-        >
-          <DownloadInkIcon size={18} />
-          Tải file lịch (.ics)
-        </button>
         <button
           type="button"
           onClick={handleCopyAddress}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#fffdf6] hover:bg-[#f4f7e6] text-[#324a2f] text-sm font-bold border border-[#c8b88a] shadow-sm transition-all hover:-translate-y-0.5 cursor-pointer"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#fffdf6] hover:bg-[#f4f7e6] text-[#324a2f] text-sm font-bold border border-[#c8b88a] shadow-sm transition-all hover:-translate-y-0.5 cursor-pointer"
         >
           {copied ? (
             <>

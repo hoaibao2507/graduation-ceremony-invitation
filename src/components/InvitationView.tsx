@@ -4,7 +4,6 @@ import { EVENT_CONFIG, type GuestInfo } from '../config/eventConfig'
 import { PortraitFrame } from './PortraitFrame'
 import { CountdownTimer } from './CountdownTimer'
 import { EventDetailsMap } from './EventDetailsMap'
-import { GuestRsvpWidget } from './GuestRsvpWidget'
 import {
   CalendarIcon,
   EnvelopeIcon,
@@ -22,7 +21,6 @@ import {
 
 interface InvitationViewProps {
   guest: GuestInfo
-  muted: boolean
   customPreviewUrl: string | null
   onReplayEnvelope: () => void
   onOpenHostModal: () => void
@@ -30,7 +28,6 @@ interface InvitationViewProps {
 
 export const InvitationView: React.FC<InvitationViewProps> = ({
   guest,
-  muted,
   customPreviewUrl,
   onReplayEnvelope,
   onOpenHostModal,
@@ -253,10 +250,7 @@ export const InvitationView: React.FC<InvitationViewProps> = ({
       {/* 4. EVENT DETAILS & GOOGLE MAP */}
       <EventDetailsMap />
 
-      {/* 5. INTERACTIVE RSVP & CELEBRATION WIDGET */}
-      <GuestRsvpWidget guest={guest} muted={muted} />
-
-      {/* 6. FOOTER WITH REPLAY & HOST LINK BUILDER */}
+      {/* 5. FOOTER WITH REPLAY & HOST LINK BUILDER */}
       <footer className="text-center space-y-3 pt-2">
         <div className="flex flex-wrap items-center justify-center gap-2.5">
           <button

@@ -93,7 +93,6 @@ export function App() {
             <InvitationView
               key="invitation"
               guest={guest}
-              muted={muted}
               customPreviewUrl={customPreviewUrl}
               onReplayEnvelope={handleReplay}
               onOpenHostModal={() => setHostModalOpen(true)}

@@ -13,7 +13,7 @@ Trang web thiệp mời lễ tốt nghiệp vẽ theo phong cách **màu nước
   - `?to=Chị+Hai` (cũng hỗ trợ `name`, `ten`, `guest`, `khach`)
   - `?msg=Nhớ+mang+máy+ảnh+xịn+nha!` (lời nhắn riêng nhỏ)
 - **Công cụ "Tạo link mời theo tên"** tích hợp sẵn ngay trên web (tạo từng link hoặc hàng loạt nhiều tên cùng lúc).
-- **Đồng hồ đếm ngược** đến `11h00 ngày 09/01/2027`, nút thêm Google Calendar / tải file `.ics`, và **Google Maps nhúng trực tiếp**.
+- **Đồng hồ đếm ngược** đến `11h00 ngày 09/01/2027`, nút sao chép địa chỉ và **Google Maps nhúng trực tiếp**.
 
 ## 📸 Cách thay ảnh chân dung thật của bạn
 Hiện tại web đang dùng tranh chân dung màu nước tạm (`public/anh-ba-lua-temp.jpg`). Khi có ảnh thật, bạn chỉ cần:
