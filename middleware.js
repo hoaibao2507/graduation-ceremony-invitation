@@ -24,38 +24,58 @@ export const config = {
 }
 
 export default async function middleware(request) {
-  const url = new URL(request.url)
-  const guestName = getGuestName(url.searchParams)
-  const accept = request.headers.get('accept') || ''
+  try {
+    const url = new URL(request.url)
+    const accept = request.headers.get('accept') || ''
 
-  // Only rewrite HTML document requests (let crawlers & browsers both receive tailored OG tags!)
-  if (!accept.includes('text/html') && !accept.includes('*/*')) {
-    return
-  }
+    // Only rewrite HTML document requests (let crawlers & browsers both receive tailored OG tags!)
+    if (!accept.includes('text/html') && !accept.includes('*/*')) {
+      return
+    }
 
-  const ogImageUrl = guestName
-    ? `${url.origin}/api/og?to=${encodeURIComponent(guestName)}`
-    : `${url.origin}/api/og`
+    // Forward auth/session headers so protected Vercel Preview URLs never loop into SSO login HTML
+    const forwardHeaders = new Headers()
+    forwardHeaders.set('x-middleware-skip', '1')
+    for (const h of ['cookie', 'authorization', 'x-vercel-protection-bypass']) {
+      const val = request.headers.get(h)
+      if (val) forwardHeaders.set(h, val)
+    }
 
-  const title = guestName
-    ? `Kính mời ${guestName} • Đám ra nghề của Anh Ba Lúa`
-    : 'Đám ra nghề của Anh Ba Lúa | 11h00 • 09/01/2027'
+    const response = await fetch(new URL('/index.html', url.origin), {
+      headers: forwardHeaders,
+      redirect: 'manual',
+    })
 
-  const description = guestName
-    ? `Trân trọng kính mời ${guestName} đến chung vui lúc 11h00 sáng ngày 09/01/2027 tại ĐH Công nghệ Kỹ Thuật TP.HCM (1 Võ Văn Ngân, Thủ Đức). Chạm mở thiệp nha!`
-    : 'Trân trọng kính mời người thương đến chung vui Đám ra nghề của Anh Ba Lúa — 11h00 sáng ngày 09/01/2027 tại ĐH Công nghệ Kỹ Thuật TP.HCM (1 Võ Văn Ngân, Thủ Đức).'
+    // Never hijack redirects (e.g., Vercel SSO Authentication) or non-200 responses
+    if (response.status !== 200) {
+      return
+    }
 
-  const response = await fetch(new URL('/index.html', url.origin), {
-    headers: { 'x-middleware-skip': '1' },
-  })
-  let html = await response.text()
+    let html = await response.text()
+    // Ensure we truly got our built Vite index.html before rewriting tags
+    if (!html.includes('id="root"')) {
+      return
+    }
 
-  const safeTitle = escapeHtml(title)
-  const safeDesc = escapeHtml(description)
-  const safeOgUrl = escapeHtml(ogImageUrl)
-  const safePageUrl = escapeHtml(url.toString())
+    const guestName = getGuestName(url.searchParams)
+    const ogImageUrl = guestName
+      ? `${url.origin}/api/og?to=${encodeURIComponent(guestName)}`
+      : `${url.origin}/api/og`
 
-  const ogBlock = `
+    const title = guestName
+      ? `Kính mời ${guestName} • Đám ra nghề của Anh Ba Lúa`
+      : 'Đám ra nghề của Anh Ba Lúa | 11h00 • 09/01/2027'
+
+    const description = guestName
+      ? `Trân trọng kính mời ${guestName} đến chung vui lúc 11h00 sáng ngày 09/01/2027 tại ĐH Công nghệ Kỹ Thuật TP.HCM (1 Võ Văn Ngân, Thủ Đức). Chạm mở thiệp nha!`
+      : 'Trân trọng kính mời người thương đến chung vui Đám ra nghề của Anh Ba Lúa — 11h00 sáng ngày 09/01/2027 tại ĐH Công nghệ Kỹ Thuật TP.HCM (1 Võ Văn Ngân, Thủ Đức).'
+
+    const safeTitle = escapeHtml(title)
+    const safeDesc = escapeHtml(description)
+    const safeOgUrl = escapeHtml(ogImageUrl)
+    const safePageUrl = escapeHtml(url.toString())
+
+    const ogBlock = `
     <title>${safeTitle}</title>
     <meta name="description" content="${safeDesc}" />
     <meta property="og:title" content="${safeTitle}" />
@@ -73,17 +93,20 @@ export default async function middleware(request) {
     <meta name="twitter:image" content="${safeOgUrl}" />
   `
 
-  // Replace existing title + meta og/twitter tags cleanly
-  html = html
-    .replace(/<title>[\s\S]*?<\/title>/i, '')
-    .replace(/<meta\s+(?:name|property)="(?:description|og:[^"]+|twitter:[^"]+)"[^>]*\/?>/gi, '')
-    .replace('</head>', `${ogBlock}\n  </head>`)
+    html = html
+      .replace(/<title>[\s\S]*?<\/title>/i, '')
+      .replace(/<meta\s+(?:name|property)="(?:description|og:[^"]+|twitter:[^"]+)"[^>]*\/?>/gi, '')
+      .replace('</head>', `${ogBlock}\n  </head>`)
 
-  return new Response(html, {
-    status: 200,
-    headers: {
-      'content-type': 'text/html; charset=utf-8',
-      'cache-control': 'public, max-age=0, s-maxage=300, stale-while-revalidate=86400',
-    },
-  })
+    return new Response(html, {
+      status: 200,
+      headers: {
+        'content-type': 'text/html; charset=utf-8',
+        'cache-control': 'public, max-age=0, s-maxage=300, stale-while-revalidate=86400',
+      },
+    })
+  } catch {
+    // Graceful passthrough so the app always loads even if middleware fetch fails
+    return
+  }
 }
