@@ -12,7 +12,7 @@ Trang web thiệp mời lễ tốt nghiệp vẽ theo phong cách **màu nước
 - **Cá nhân hóa tên khách bằng URL `searchParams`**:
   - `?to=Chị+Hai` (cũng hỗ trợ `name`, `ten`, `guest`, `khach`)
   - `?msg=Nhớ+mang+máy+ảnh+xịn+nha!` (lời nhắn riêng nhỏ)
-- **Công cụ "Tạo link mời theo tên"** tích hợp sẵn ngay trên web (tạo từng link hoặc hàng loạt nhiều tên cùng lúc).
+- **Công cụ "Tạo link mời theo tên" (chỉ dành cho chủ thiệp):** Khách mở link thường (`/?to=...`) sẽ **không thấy** các nút tạo link hay chọn ảnh thử. Chỉ bạn mở kèm `?admin=balua2027` (hoặc đổi mã qua biến môi trường `VITE_HOST_KEY` trên Vercel) mới mở được hộp thoại tạo link đơn / hàng loạt.
 - **Đồng hồ đếm ngược** đến `11h00 ngày 09/01/2027`, nút sao chép địa chỉ và **Google Maps nhúng trực tiếp**.
 
 ## 📸 Cách thay ảnh chân dung thật của bạn

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, MotionConfig } from 'framer-motion'
-import { parseGuestFromUrl } from './config/eventConfig'
+import { isHostMode, parseGuestFromUrl } from './config/eventConfig'
 import { AnGiangBackground } from './components/AnGiangBackground'
 import { EnvelopeHero } from './components/EnvelopeHero'
 import { InvitationView } from './components/InvitationView'
@@ -14,6 +14,7 @@ import {
 
 export function App() {
   const guest = useMemo(() => parseGuestFromUrl(window.location.search), [])
+  const isHost = useMemo(() => isHostMode(window.location.search), [])
   const [isOpened, setIsOpened] = useState(false)
   const [muted, setMuted] = useState(false)
   const [hostModalOpen, setHostModalOpen] = useState(false)
@@ -57,15 +58,17 @@ export function App() {
               <EnvelopeIcon size={20} />
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => setHostModalOpen(true)}
-            className="watercolor-pill w-10 h-10 rounded-full flex items-center justify-center hover:bg-[#fffef8] transition-colors cursor-pointer"
-            title="Tạo link mời theo tên"
-            aria-label="Tạo link mời theo tên"
-          >
-            <LinkRibbonIcon size={19} />
-          </button>
+          {isHost && (
+            <button
+              type="button"
+              onClick={() => setHostModalOpen(true)}
+              className="watercolor-pill w-10 h-10 rounded-full flex items-center justify-center hover:bg-[#fffef8] transition-colors cursor-pointer"
+              title="Tạo link mời theo tên"
+              aria-label="Tạo link mời theo tên"
+            >
+              <LinkRibbonIcon size={19} />
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setMuted((m) => !m)}
@@ -93,6 +96,7 @@ export function App() {
             <InvitationView
               key="invitation"
               guest={guest}
+              isHost={isHost}
               customPreviewUrl={customPreviewUrl}
               onReplayEnvelope={handleReplay}
               onOpenHostModal={() => setHostModalOpen(true)}
@@ -100,16 +104,18 @@ export function App() {
           )}
         </AnimatePresence>
 
-        {/* Link Generator & Photo Preview Modal */}
-        <LinkBuilderModal
-          open={hostModalOpen}
-          onClose={() => setHostModalOpen(false)}
-          onSelectPhotoPreview={(url) => {
-            if (customPreviewUrl) URL.revokeObjectURL(customPreviewUrl)
-            setCustomPreviewUrl(url)
-          }}
-          hasPhotoPreview={Boolean(customPreviewUrl)}
-        />
+        {/* Link Generator & Photo Preview Modal — Host mode only */}
+        {isHost && (
+          <LinkBuilderModal
+            open={hostModalOpen}
+            onClose={() => setHostModalOpen(false)}
+            onSelectPhotoPreview={(url) => {
+              if (customPreviewUrl) URL.revokeObjectURL(customPreviewUrl)
+              setCustomPreviewUrl(url)
+            }}
+            hasPhotoPreview={Boolean(customPreviewUrl)}
+          />
+        )}
       </div>
     </MotionConfig>
   )

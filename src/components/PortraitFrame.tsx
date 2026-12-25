@@ -4,6 +4,7 @@ import { EVENT_CONFIG } from '../config/eventConfig'
 import { BaLuaStickerBadge, CameraInkIcon } from './BaLuaIcons'
 
 interface PortraitFrameProps {
+  isHost?: boolean
   customPreviewUrl?: string | null
   onOpenHostModal?: () => void
 }
@@ -13,6 +14,7 @@ interface PortraitFrameProps {
  * Khi chưa chèn ảnh thật, tự động hiển thị tranh chân dung màu nước tạm vẽ bằng Nano Banana.
  */
 export const PortraitFrame: React.FC<PortraitFrameProps> = ({
+  isHost = false,
   customPreviewUrl,
   onOpenHostModal,
 }) => {
@@ -70,17 +72,23 @@ export const PortraitFrame: React.FC<PortraitFrameProps> = ({
         <BaLuaStickerBadge label="Ra nghề rồi!" />
       </motion.div>
 
-      {isUsingTemp && (
-        <button
-          type="button"
-          onClick={onOpenHostModal}
-          className="absolute -bottom-3 left-1/2 -translate-x-1/2 z-20 whitespace-nowrap px-3.5 py-1 rounded-full bg-[#fffdf5]/95 hover:bg-[#f4f8e8] text-[#4a3b2a] text-[11px] font-bold shadow-[0_6px_14px_-4px_rgba(74,59,42,0.28)] border border-[#d6b267]/90 flex items-center gap-1.5 transition-colors cursor-pointer"
-          title="Nhấn để thử chèn ảnh của bạn"
-        >
-          <CameraInkIcon size={15} />
-          Ảnh tạm — sắp cập nhật
-        </button>
-      )}
+      {isUsingTemp &&
+        (isHost ? (
+          <button
+            type="button"
+            onClick={onOpenHostModal}
+            className="absolute -bottom-3 left-1/2 -translate-x-1/2 z-20 whitespace-nowrap px-3.5 py-1 rounded-full bg-[#fffdf5]/95 hover:bg-[#f4f8e8] text-[#4a3b2a] text-[11px] font-bold shadow-[0_6px_14px_-4px_rgba(74,59,42,0.28)] border border-[#d6b267]/90 flex items-center gap-1.5 transition-colors cursor-pointer"
+            title="Nhấn để thử chèn ảnh của bạn"
+          >
+            <CameraInkIcon size={15} />
+            Ảnh tạm — sắp cập nhật
+          </button>
+        ) : (
+          <span className="absolute -bottom-3 left-1/2 -translate-x-1/2 z-20 whitespace-nowrap px-3.5 py-1 rounded-full bg-[#fffdf5]/95 text-[#4a3b2a] text-[11px] font-bold shadow-[0_6px_14px_-4px_rgba(74,59,42,0.24)] border border-[#d6b267]/90 flex items-center gap-1.5 select-none">
+            <CameraInkIcon size={15} />
+            Ảnh tạm — sắp cập nhật
+          </span>
+        ))}
     </div>
   )
 }

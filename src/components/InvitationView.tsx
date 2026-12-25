@@ -21,6 +21,7 @@ import {
 
 interface InvitationViewProps {
   guest: GuestInfo
+  isHost: boolean
   customPreviewUrl: string | null
   onReplayEnvelope: () => void
   onOpenHostModal: () => void
@@ -28,6 +29,7 @@ interface InvitationViewProps {
 
 export const InvitationView: React.FC<InvitationViewProps> = ({
   guest,
+  isHost,
   customPreviewUrl,
   onReplayEnvelope,
   onOpenHostModal,
@@ -111,6 +113,7 @@ export const InvitationView: React.FC<InvitationViewProps> = ({
         {/* Nano Banana Watercolor Portrait Frame */}
         <div className="mt-7 mb-8">
           <PortraitFrame
+            isHost={isHost}
             customPreviewUrl={customPreviewUrl}
             onOpenHostModal={onOpenHostModal}
           />
@@ -261,14 +264,16 @@ export const InvitationView: React.FC<InvitationViewProps> = ({
             <EnvelopeIcon size={17} />
             Xem lại hoạt ảnh mở thiệp
           </button>
-          <button
-            type="button"
-            onClick={onOpenHostModal}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full watercolor-pill hover:bg-[#fffef8] text-[#34492d] text-xs font-bold cursor-pointer transition-colors"
-          >
-            <LinkRibbonIcon size={17} />
-            Tạo link mời theo tên khách
-          </button>
+          {isHost && (
+            <button
+              type="button"
+              onClick={onOpenHostModal}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full watercolor-pill hover:bg-[#fffef8] text-[#34492d] text-xs font-bold cursor-pointer transition-colors"
+            >
+              <LinkRibbonIcon size={17} />
+              Tạo link mời theo tên khách
+            </button>
+          )}
         </div>
         <p className="text-xs font-semibold text-[#3f382d] watercolor-pill inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full">
           <span>Thiệp được chăm chút cho ngày vui của</span>

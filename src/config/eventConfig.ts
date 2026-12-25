@@ -67,6 +67,13 @@ export function parseGuestFromUrl(search: string = window.location.search): Gues
   }
 }
 
+export function isHostMode(search: string = window.location.search): boolean {
+  const params = new URLSearchParams(search)
+  const expected = (import.meta.env.VITE_HOST_KEY || 'balua2027').trim()
+  const provided = (params.get('admin') || params.get('host') || '').trim()
+  return expected.length > 0 && provided === expected
+}
+
 export function buildInviteUrl(opts: {
   name: string
   pronoun?: string
