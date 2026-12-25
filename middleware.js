@@ -84,7 +84,7 @@ export default async function middleware(request) {
     <meta property="og:url" content="${safePageUrl}" />
     <meta property="og:image" content="${safeOgUrl}" />
     <meta property="og:image:secure_url" content="${safeOgUrl}" />
-    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />

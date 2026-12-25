@@ -1,4 +1,61 @@
+import { readFileSync, existsSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { dirname, join } from 'node:path'
 import { ImageResponse } from '@vercel/og'
+import sharp from 'sharp'
+
+const __dirname = dirname(fileURLToPath(import.meta.url))
+const assetsDir = join(__dirname, 'assets')
+
+// Load fonts & pre-sized base images ONCE at module cold start (0 external fetches per request!)
+const FONT_REGULAR = readFileSync(join(assetsDir, 'bvp-600.woff'))
+const FONT_EXTRABOLD = readFileSync(join(assetsDir, 'bvp-800.woff'))
+const FONT_SCRIPT = readFileSync(join(assetsDir, 'ds-700.woff'))
+
+const BG_DATA_URL = `data:image/jpeg;base64,${readFileSync(join(assetsDir, 'og-bg.jpg')).toString('base64')}`
+const TEMP_AVATAR_DATA_URL = `data:image/jpeg;base64,${readFileSync(join(assetsDir, 'og-avatar-temp.jpg')).toString('base64')}`
+
+// Optional override: if the user drops a real photo into public/anh-ba-lua.jpg
+let cachedRealAvatarDataUrl = null
+let realAvatarChecked = false
+
+async function getAvatarDataUrl(origin) {
+  if (realAvatarChecked) return cachedRealAvatarDataUrl || TEMP_AVATAR_DATA_URL
+  realAvatarChecked = true
+
+  // Check bundled local public path first
+  const localRealPath = join(process.cwd(), 'public', 'anh-ba-lua.jpg')
+  if (existsSync(localRealPath)) {
+    try {
+      const resized = await sharp(readFileSync(localRealPath))
+        .resize(320, 320, { fit: 'cover', position: 'top' })
+        .jpeg({ quality: 82 })
+        .toBuffer()
+      cachedRealAvatarDataUrl = `data:image/jpeg;base64,${resized.toString('base64')}`
+      return cachedRealAvatarDataUrl
+    } catch {
+      // fall through
+    }
+  }
+
+  // Fallback check via origin once per cold start (covers static public files served separately)
+  try {
+    const res = await fetch(`${origin}/anh-ba-lua.jpg`)
+    if (res.ok) {
+      const buf = Buffer.from(await res.arrayBuffer())
+      const resized = await sharp(buf)
+        .resize(320, 320, { fit: 'cover', position: 'top' })
+        .jpeg({ quality: 82 })
+        .toBuffer()
+      cachedRealAvatarDataUrl = `data:image/jpeg;base64,${resized.toString('base64')}`
+      return cachedRealAvatarDataUrl
+    }
+  } catch {
+    // ignore
+  }
+
+  return TEMP_AVATAR_DATA_URL
+}
 
 const NAME_KEYS = ['to', 'name', 'ten', 'guest', 'khach', 'moi']
 
@@ -12,40 +69,6 @@ function getGuestName(searchParams) {
   return 'người thương'
 }
 
-async function loadFont(cssUrl, fallbackUrl) {
-  const ua = 'Mozilla/5.0 (Windows NT 6.1; WOW64; rv:27.0) Gecko/20100101 Firefox/27.0'
-  try {
-    const cssRes = await fetch(cssUrl, { headers: { 'User-Agent': ua } })
-    const css = await cssRes.text()
-    const match = css.match(/src:\s*url\(([^)]+\.woff)\)/)
-    const fontUrl = match?.[1] || fallbackUrl
-    const fontRes = await fetch(fontUrl)
-    if (!fontRes.ok) throw new Error('Font fetch failed')
-    return await fontRes.arrayBuffer()
-  } catch {
-    const fallbackRes = await fetch(fallbackUrl)
-    return await fallbackRes.arrayBuffer()
-  }
-}
-
-async function fetchAsDataUrl(url) {
-  try {
-    const res = await fetch(url)
-    if (!res.ok) return null
-    const contentType = res.headers.get('content-type') || 'image/jpeg'
-    const buf = await res.arrayBuffer()
-    const bytes = new Uint8Array(buf)
-    let binary = ''
-    for (let i = 0; i < bytes.byteLength; i += 0x8000) {
-      binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
-    }
-    return `data:${contentType};base64,${btoa(binary)}`
-  } catch {
-    return null
-  }
-}
-
-// Node.js Serverless Function handler (bypasses Vercel Hobby's 1 MB Edge Function limit!)
 export default async function handler(req, res) {
   const proto = req.headers?.['x-forwarded-proto'] || 'https'
   const host = req.headers?.['x-forwarded-host'] || req.headers?.host || 'localhost'
@@ -53,29 +76,8 @@ export default async function handler(req, res) {
   const url = new URL(req.url || '/api/og', origin)
   const guestName = getGuestName(url.searchParams)
 
-  // Load Vietnamese-capable fonts (.woff supported natively by Satori / @vercel/og)
-  const [fontRegular, fontExtraBold, fontScript, bgDataUrl, realPortraitUrl, tempPortraitUrl] =
-    await Promise.all([
-      loadFont(
-        'https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600&display=swap',
-        'https://fonts.gstatic.com/s/bevietnampro/v12/QdVMSTAyLFyeg_IDWvOJmVES_HToIV8x.woff',
-      ),
-      loadFont(
-        'https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@800&display=swap',
-        'https://fonts.gstatic.com/s/bevietnampro/v12/QdVMSTAyLFyeg_IDWvOJmVES_HSQI18x.woff',
-      ),
-      loadFont(
-        'https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap',
-        'https://fonts.gstatic.com/s/dancingscript/v29/If2cXTr6YS-zF4S-kcSWSVi_sxjsohD9F50Ruu7B1i0HTg.woff',
-      ),
-      fetchAsDataUrl(`${origin}/bg-an-giang-watercolor.jpg`),
-      fetchAsDataUrl(`${origin}/anh-ba-lua.jpg`),
-      fetchAsDataUrl(`${origin}/anh-ba-lua-temp.jpg`),
-    ])
-
-  const portraitUrl = realPortraitUrl || tempPortraitUrl
-
-  const nameFontSize = guestName.length > 26 ? 48 : guestName.length > 18 ? 58 : 68
+  const portraitUrl = await getAvatarDataUrl(origin)
+  const nameFontSize = guestName.length > 26 ? 56 : guestName.length > 18 ? 66 : 76
 
   const imageResponse = new ImageResponse(
     {
@@ -93,26 +95,22 @@ export default async function handler(req, res) {
           overflow: 'hidden',
         },
         children: [
-          // Full-bleed Phú Tân watercolor background
-          bgDataUrl
-            ? {
-                type: 'img',
-                props: {
-                  src: bgDataUrl,
-                  width: 1200,
-                  height: 630,
-                  style: {
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    width: '1200px',
-                    height: '630px',
-                    objectFit: 'cover',
-                  },
-                },
-              }
-            : null,
-          // Soft warm sunlit veil (keeps the Phu Tan watercolor scenery vivid around the card!)
+          {
+            type: 'img',
+            props: {
+              src: BG_DATA_URL,
+              width: 1200,
+              height: 630,
+              style: {
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                width: '1200px',
+                height: '630px',
+                objectFit: 'cover',
+              },
+            },
+          },
           {
             type: 'div',
             props: {
@@ -127,7 +125,6 @@ export default async function handler(req, res) {
               },
             },
           },
-          // Outer golden hairline picture frame inset cleanly inside the painting
           {
             type: 'div',
             props: {
@@ -143,7 +140,6 @@ export default async function handler(req, res) {
               },
             },
           },
-          // Foreground layout: crisp text left + floating portrait right over live Phu Tan scenery
           {
             type: 'div',
             props: {
@@ -158,7 +154,6 @@ export default async function handler(req, res) {
                 padding: '54px 72px',
               },
               children: [
-                // Left column: personalized guest greeting + title + event info
                 {
                   type: 'div',
                   props: {
@@ -169,7 +164,6 @@ export default async function handler(req, res) {
                       justifyContent: 'center',
                     },
                     children: [
-                      // Pill badge
                       {
                         type: 'div',
                         props: {
@@ -189,7 +183,6 @@ export default async function handler(req, res) {
                           children: 'THIỆP MỜI ĐẶC BIỆT • 09.01.2027',
                         },
                       },
-                      // Salutation
                       {
                         type: 'div',
                         props: {
@@ -204,14 +197,13 @@ export default async function handler(req, res) {
                           children: 'TRÂN TRỌNG KÍNH MỜI',
                         },
                       },
-                      // Dynamic Guest Name in handwritten script
                       {
                         type: 'div',
                         props: {
                           style: {
                             marginTop: '6px',
                             fontFamily: 'Dancing Script',
-                            fontSize: `${nameFontSize + 8}px`,
+                            fontSize: `${nameFontSize}px`,
                             fontWeight: 700,
                             color: '#286033',
                             lineHeight: 1.12,
@@ -219,7 +211,6 @@ export default async function handler(req, res) {
                           children: guestName,
                         },
                       },
-                      // Divider line
                       {
                         type: 'div',
                         props: {
@@ -233,7 +224,6 @@ export default async function handler(req, res) {
                           },
                         },
                       },
-                      // Event headline
                       {
                         type: 'div',
                         props: {
@@ -246,7 +236,6 @@ export default async function handler(req, res) {
                           children: 'Đám ra nghề của Anh Ba Lúa',
                         },
                       },
-                      // Event time & venue pills
                       {
                         type: 'div',
                         props: {
@@ -279,7 +268,6 @@ export default async function handler(req, res) {
                     ],
                   },
                 },
-                // Right column: circular watercolor portrait floating over painted river & campus
                 {
                   type: 'div',
                   props: {
@@ -304,23 +292,21 @@ export default async function handler(req, res) {
                             display: 'flex',
                             backgroundColor: '#e8f4d4',
                           },
-                          children: portraitUrl
-                            ? [
-                                {
-                                  type: 'img',
-                                  props: {
-                                    src: portraitUrl,
-                                    width: 276,
-                                    height: 276,
-                                    style: {
-                                      width: '276px',
-                                      height: '276px',
-                                      objectFit: 'cover',
-                                    },
-                                  },
+                          children: [
+                            {
+                              type: 'img',
+                              props: {
+                                src: portraitUrl,
+                                width: 276,
+                                height: 276,
+                                style: {
+                                  width: '276px',
+                                  height: '276px',
+                                  objectFit: 'cover',
                                 },
-                              ]
-                            : [],
+                              },
+                            },
+                          ],
                         },
                       },
                       {
@@ -353,19 +339,24 @@ export default async function handler(req, res) {
       width: 1200,
       height: 630,
       fonts: [
-        { name: 'Be Vietnam Pro', data: fontRegular, weight: 600, style: 'normal' },
-        { name: 'Be Vietnam Pro', data: fontExtraBold, weight: 800, style: 'normal' },
-        { name: 'Dancing Script', data: fontScript, weight: 700, style: 'normal' },
+        { name: 'Be Vietnam Pro', data: FONT_REGULAR, weight: 600, style: 'normal' },
+        { name: 'Be Vietnam Pro', data: FONT_EXTRABOLD, weight: 800, style: 'normal' },
+        { name: 'Dancing Script', data: FONT_SCRIPT, weight: 700, style: 'normal' },
       ],
     },
   )
 
+  // Compress ~1.36 MB PNG -> ~95 KB crisp JPEG for instant Zalo / Messenger loading!
   const pngBuffer = Buffer.from(await imageResponse.arrayBuffer())
-  res.setHeader('Content-Type', 'image/png')
+  const jpegBuffer = await sharp(pngBuffer)
+    .jpeg({ quality: 84, mozjpeg: true })
+    .toBuffer()
+
+  res.setHeader('Content-Type', 'image/jpeg')
   res.setHeader(
     'Cache-Control',
-    'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800',
+    'public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000',
   )
   res.statusCode = 200
-  res.end(pngBuffer)
+  res.end(jpegBuffer)
 }
